@@ -1,0 +1,8 @@
+name: pick_demo
+description: Basic joint-space demo sequence for task playback validation.
+waypoints:
+  - preset: ready
+  - joint_positions: [0.35, 0.25, 0.4, 0.0, 0.3, 0.0]
+    speed_scale: 0.12
+  - preset: carry
+  - preset: home

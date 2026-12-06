@@ -1,0 +1,11 @@
+string joint_name
+---
+bool success
+string message
+bool enabled
+float64 scale
+float64 max_effort
+string[] joint_names
+bool[] joint_enabled
+float64[] joint_scale
+float64[] joint_sign

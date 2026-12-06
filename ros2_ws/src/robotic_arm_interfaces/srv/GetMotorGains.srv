@@ -1,0 +1,11 @@
+string joint_name
+---
+bool success
+string message
+string[] joint_names
+float64[] kp
+float64[] kd
+float64 min_kp
+float64 max_kp
+float64 min_kd
+float64 max_kd

@@ -1,0 +1,5 @@
+float64[] joint_positions
+float64 speed_scale
+---
+bool success
+string message

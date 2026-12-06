@@ -1,0 +1,4 @@
+control_loop_recorder:
+  ros__parameters:
+    output_dir: /tmp/control_loop_data
+    filename_prefix: profiling

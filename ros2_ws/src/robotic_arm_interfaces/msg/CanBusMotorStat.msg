@@ -1,0 +1,11 @@
+string joint_name
+uint8 can_id
+string control_mode
+uint32 tx_count
+float64 tx_hz
+uint32 rx_count
+float64 rx_hz
+float64 last_rx_age_ms
+uint32 write_fail_count
+float64 write_fail_hz
+uint32 consecutive_write_failures

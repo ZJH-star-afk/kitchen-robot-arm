@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAN Bus Monitor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --panel: #171a21;
+      --line: #2a3040;
+      --text: #e9edf5;
+      --muted: #a4afc3;
+      --accent: #4f8cff;
+      --bad: #f06464;
+      --ok: #26b67a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .metric strong {
+      font-size: 24px;
+      font-weight: 760;
+    }
+    .panel {
+      margin-bottom: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .panel-title {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tr:last-child td {
+      border-bottom: 0;
+    }
+    .bad {
+      color: var(--bad);
+      font-weight: 700;
+    }
+    .ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .muted {
+      color: var(--muted);
+    }
+    @media (max-width: 760px) {
+      .page { padding: 16px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .panel { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <h1>CAN Bus Monitor</h1>
+      <a href="/">Dashboard</a>
+    </div>
+
+    <section class="summary">
+      <div class="metric"><span>Total TX</span><strong id="totalTxHz">0.0 Hz</strong></div>
+      <div class="metric"><span>State RX</span><strong id="totalRxHz">0.0 Hz</strong></div>
+      <div class="metric"><span>Write Fail</span><strong id="totalFailHz">0.0 Hz</strong></div>
+      <div class="metric"><span>Consecutive Failures</span><strong id="consecutiveFailures">0</strong></div>
+      <div class="metric"><span>Window</span><strong id="windowSeconds">0.0 s</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">Motor Statistics</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Joint</th>
+            <th>CAN ID</th>
+            <th>Mode</th>
+            <th>TX Hz</th>
+            <th>State RX Hz</th>
+            <th>Last RX Age</th>
+            <th>Write Fail Hz</th>
+            <th>Consecutive Fail</th>
+            <th>Total TX</th>
+            <th>Total RX</th>
+            <th>Total Fail</th>
+          </tr>
+        </thead>
+        <tbody id="motorRows"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">Command Statistics</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>Hz</th>
+            <th>Fail Hz</th>
+            <th>Total</th>
+            <th>Total Fail</th>
+          </tr>
+        </thead>
+        <tbody id="commandRows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const totalTxHz = document.getElementById('totalTxHz');
+    const totalRxHz = document.getElementById('totalRxHz');
+    const totalFailHz = document.getElementById('totalFailHz');
+    const consecutiveFailures = document.getElementById('consecutiveFailures');
+    const windowSeconds = document.getElementById('windowSeconds');
+    const motorRows = document.getElementById('motorRows');
+    const commandRows = document.getElementById('commandRows');
+
+    function fixed(value, digits = 1) {
+      return Number(value || 0).toFixed(digits);
+    }
+
+    function ageText(ageMs) {
+      if (ageMs < 0) {
+        return 'no data';
+      }
+      if (ageMs > 1000) {
+        return `${fixed(ageMs / 1000, 2)} s`;
+      }
+      return `${fixed(ageMs, 0)} ms`;
+    }
+
+    function classForFail(value) {
+      return Number(value || 0) > 0 ? 'bad' : 'ok';
+    }
+
+    function renderMotorRows(motors) {
+      motorRows.innerHTML = '';
+      motors.forEach((motor) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${motor.joint_name}</td>
+          <td>0x${Number(motor.can_id).toString(16).padStart(2, '0')}</td>
+          <td>${motor.control_mode}</td>
+          <td>${fixed(motor.tx_hz)}</td>
+          <td>${fixed(motor.rx_hz)}</td>
+          <td class="${motor.last_rx_age_ms > 500 ? 'bad' : ''}">${ageText(motor.last_rx_age_ms)}</td>
+          <td class="${classForFail(motor.write_fail_hz)}">${fixed(motor.write_fail_hz)}</td>
+          <td class="${classForFail(motor.consecutive_write_failures)}">${motor.consecutive_write_failures}</td>
+          <td>${motor.tx_count}</td>
+          <td>${motor.rx_count}</td>
+          <td>${motor.write_fail_count}</td>
+        `;
+        motorRows.appendChild(row);
+      });
+    }
+
+    function renderCommandRows(commands) {
+      commandRows.innerHTML = '';
+      commands.forEach((command) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${command.command_type}</td>
+          <td>${fixed(command.tx_hz)}</td>
+          <td class="${classForFail(command.fail_hz)}">${fixed(command.fail_hz)}</td>
+          <td>${command.tx_count}</td>
+          <td>${command.fail_count}</td>
+        `;
+        commandRows.appendChild(row);
+      });
+    }
+
+    async function refresh() {
+      const response = await fetch('/api/can_bus');
+      const payload = await response.json();
+      totalTxHz.textContent = `${fixed(payload.total_tx_hz)} Hz`;
+      totalRxHz.textContent = `${fixed(payload.total_rx_hz)} Hz`;
+      totalFailHz.textContent = `${fixed(payload.total_write_fail_hz)} Hz`;
+      totalFailHz.className = classForFail(payload.total_write_fail_hz);
+      consecutiveFailures.textContent = String(payload.consecutive_write_failures || 0);
+      consecutiveFailures.className = Number(payload.consecutive_write_failures || 0) > 0
+        ? 'bad'
+        : 'ok';
+      windowSeconds.textContent = `${fixed(payload.window_seconds, 2)} s`;
+      renderMotorRows(payload.motors || []);
+      renderCommandRows(payload.commands || []);
+    }
+
+    refresh();
+    setInterval(refresh, 500);
+  </script>
+</body>
+</html>

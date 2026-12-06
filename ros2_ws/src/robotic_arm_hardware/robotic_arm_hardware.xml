@@ -1,0 +1,12 @@
+<library path="robotic_arm_hardware">
+  <class
+    name="robotic_arm_hardware/RoboticArmHardware"
+    type="robotic_arm_hardware::RoboticArmHardware"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Safe ros2_control hardware interface skeleton for the robotic arm. By
+      default it runs as mock hardware and mirrors position commands into
+      states for simulation and launch validation.
+    </description>
+  </class>
+</library>

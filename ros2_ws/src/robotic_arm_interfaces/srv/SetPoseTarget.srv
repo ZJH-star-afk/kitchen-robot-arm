@@ -1,0 +1,6 @@
+geometry_msgs/Pose target_pose
+float64 speed_scale
+bool use_cartesian
+---
+bool success
+string message

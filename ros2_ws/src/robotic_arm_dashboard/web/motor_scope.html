@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motor Scope</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --panel: #171a21;
+      --line: #2a3040;
+      --text: #e9edf5;
+      --muted: #a4afc3;
+      --accent: #4f8cff;
+      --green: #26b67a;
+      --red: #f06464;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .topbar, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .link:hover { color: var(--text); }
+    .title {
+      font-weight: 760;
+      margin-right: 8px;
+    }
+    .spacer { flex: 1; }
+    button, select {
+      background: #121622;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 12px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    button.success {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    button.danger {
+      background: #261519;
+      border-color: #663038;
+      color: #ffd7dc;
+    }
+    .status {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .live { color: var(--green); }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+    }
+    .panel {
+      overflow: hidden;
+    }
+    .panel-title {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+    }
+    .section {
+      padding: 14px 15px;
+      border-bottom: 1px solid rgba(42, 48, 64, 0.72);
+    }
+    .section:last-child {
+      border-bottom: 0;
+    }
+    .checks {
+      display: grid;
+      gap: 10px;
+    }
+    label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--text);
+      font-size: 14px;
+    }
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+    }
+    .canvas-wrap {
+      position: relative;
+      height: 560px;
+      min-height: 320px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #0d1016;
+    }
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .legend-item {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .swatch {
+      width: 18px;
+      height: 3px;
+      border-radius: 3px;
+      background: currentColor;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(42, 48, 64, 0.72);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrap {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <a class="link" href="/">Dashboard</a>
+      <span class="title">Motor Scope</span>
+      <button id="toggleRecord" class="success">开始记录</button>
+      <button id="clearData" class="danger">清空</button>
+      <button id="downloadCsv" class="primary">下载 CSV</button>
+      <select id="timeWindow">
+        <option value="10">10s</option>
+        <option value="30" selected>30s</option>
+        <option value="60">60s</option>
+        <option value="0">全部</option>
+      </select>
+      <div class="spacer"></div>
+      <div id="statusText" class="status">等待状态...</div>
+    </div>
+
+    <div class="layout">
+      <aside class="panel">
+        <div class="panel-title">曲线选择</div>
+        <div class="section">
+          <div class="checks" id="jointChecks"></div>
+        </div>
+        <div class="section">
+          <div class="checks" id="metricChecks"></div>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="panel-title">实时曲线</div>
+        <div class="canvas-wrap">
+          <canvas id="scopeCanvas"></canvas>
+        </div>
+        <div class="legend" id="legend"></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:16px;">
+      <div class="panel-title">当前数值</div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Joint</th>
+            <th>Position</th>
+            <th>Velocity</th>
+            <th>Effort</th>
+            <th>Position Target</th>
+            <th>Velocity Target</th>
+            <th>Position Error</th>
+            <th>Velocity Error</th>
+          </tr>
+        </thead>
+        <tbody id="valueRows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const jointNames = ['joint1', 'joint2', 'joint3', 'joint4', 'joint5', 'joint6', 'gripper_1_joint'];
+    const metrics = [
+      {key: 'position', label: 'position'},
+      {key: 'velocity', label: 'velocity'},
+      {key: 'effort', label: 'effort'},
+      {key: 'position_target', label: 'position target'},
+      {key: 'velocity_target', label: 'velocity target'},
+      {key: 'position_error', label: 'position error'},
+      {key: 'velocity_error', label: 'velocity error'},
+    ];
+    const colors = ['#4f8cff', '#26b67a', '#f0b84f', '#f06464', '#9b7cff', '#4fd2c2', '#d686ff'];
+    const samples = [];
+    const selected = {
+      joints: new Set(['joint1', 'joint2', 'joint3']),
+      metrics: new Set(['position', 'position_target', 'position_error']),
+    };
+    const state = {
+      recording: false,
+      startedAt: null,
+      latest: null,
+    };
+
+    const canvas = document.getElementById('scopeCanvas');
+    const ctx = canvas.getContext('2d');
+    const statusText = document.getElementById('statusText');
+
+    function setStatus(text, live = false) {
+      statusText.textContent = text;
+      statusText.className = live ? 'status live' : 'status';
+    }
+
+    function makeChecks() {
+      const jointChecks = document.getElementById('jointChecks');
+      jointNames.forEach((name) => {
+        const label = document.createElement('label');
+        label.innerHTML = `<input type="checkbox" data-kind="joint" value="${name}"> ${name}`;
+        const input = label.querySelector('input');
+        input.checked = selected.joints.has(name);
+        input.addEventListener('change', () => {
+          input.checked ? selected.joints.add(name) : selected.joints.delete(name);
+          render();
+        });
+        jointChecks.appendChild(label);
+      });
+
+      const metricChecks = document.getElementById('metricChecks');
+      metrics.forEach((metric) => {
+        const label = document.createElement('label');
+        label.innerHTML = `<input type="checkbox" data-kind="metric" value="${metric.key}"> ${metric.label}`;
+        const input = label.querySelector('input');
+        input.checked = selected.metrics.has(metric.key);
+        input.addEventListener('change', () => {
+          input.checked ? selected.metrics.add(metric.key) : selected.metrics.delete(metric.key);
+          render();
+        });
+        metricChecks.appendChild(label);
+      });
+    }
+
+    function sampleFromPayload(payload) {
+      const now = performance.now() / 1000;
+      const baseTime = state.startedAt ?? now;
+      const data = {};
+      jointNames.forEach((name) => {
+        const position = Number(payload.current_positions?.[name] ?? 0.0);
+        const velocity = Number(payload.current_velocities?.[name] ?? 0.0);
+        const effort = Number(payload.current_efforts?.[name] ?? 0.0);
+        const positionTarget = Number(
+          payload.controller_desired?.[name] ??
+          payload.last_reference?.[name] ??
+          position
+        );
+        const velocityTarget = Number(payload.controller_desired_velocities?.[name] ?? 0.0);
+        const controllerPositionError = payload.controller_error?.[name];
+        const controllerVelocityError = payload.controller_velocity_error?.[name];
+        data[name] = {
+          position,
+          velocity,
+          effort,
+          position_target: positionTarget,
+          velocity_target: velocityTarget,
+          position_error: controllerPositionError === undefined
+            ? positionTarget - position
+            : Number(controllerPositionError),
+          velocity_error: controllerVelocityError === undefined
+            ? velocityTarget - velocity
+            : Number(controllerVelocityError),
+        };
+      });
+      return {time: now - baseTime, data};
+    }
+
+    async function refreshState() {
+      const response = await fetch('/api/state');
+      const payload = await response.json();
+      const sample = sampleFromPayload(payload);
+      state.latest = sample;
+      if (state.recording) {
+        samples.push(sample);
+      }
+      updateTable(sample);
+      render();
+      setStatus(state.recording ? `记录中，样本 ${samples.length}` : '状态已更新', state.recording);
+    }
+
+    function filteredSamples() {
+      const windowSec = Number(document.getElementById('timeWindow').value);
+      if (windowSec <= 0 || samples.length === 0) {
+        return samples;
+      }
+      const end = samples[samples.length - 1].time;
+      return samples.filter((sample) => sample.time >= end - windowSec);
+    }
+
+    function seriesList(data) {
+      const result = [];
+      let colorIndex = 0;
+      selected.joints.forEach((joint) => {
+        selected.metrics.forEach((metric) => {
+          result.push({
+            joint,
+            metric,
+            label: `${joint} ${metric}`,
+            color: colors[colorIndex % colors.length],
+            values: data.map((sample) => ({
+              time: sample.time,
+              value: sample.data[joint]?.[metric] ?? 0.0,
+            })),
+          });
+          colorIndex += 1;
+        });
+      });
+      return result;
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+      canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return rect;
+    }
+
+    function render() {
+      const rect = resizeCanvas();
+      const data = filteredSamples();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.fillStyle = '#0d1016';
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      drawGrid(rect);
+      const series = seriesList(data);
+      updateLegend(series);
+      if (data.length < 2 || series.length === 0) {
+        drawEmpty(rect);
+        return;
+      }
+
+      const minTime = data[0].time;
+      const maxTime = data[data.length - 1].time;
+      let minValue = Infinity;
+      let maxValue = -Infinity;
+      series.forEach((item) => {
+        item.values.forEach((point) => {
+          minValue = Math.min(minValue, point.value);
+          maxValue = Math.max(maxValue, point.value);
+        });
+      });
+      if (!Number.isFinite(minValue) || !Number.isFinite(maxValue)) {
+        minValue = -1;
+        maxValue = 1;
+      }
+      if (Math.abs(maxValue - minValue) < 1e-6) {
+        minValue -= 1;
+        maxValue += 1;
+      }
+      const padX = 48;
+      const padY = 26;
+      const plotW = rect.width - padX - 16;
+      const plotH = rect.height - padY * 2;
+      const xScale = (time) => padX + ((time - minTime) / Math.max(maxTime - minTime, 1e-6)) * plotW;
+      const yScale = (value) => padY + (1 - (value - minValue) / (maxValue - minValue)) * plotH;
+
+      ctx.save();
+      ctx.rect(padX, padY, plotW, plotH);
+      ctx.clip();
+      series.forEach((item) => {
+        ctx.beginPath();
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 1.8;
+        item.values.forEach((point, index) => {
+          const x = xScale(point.time);
+          const y = yScale(point.value);
+          index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      drawAxisText(rect, minTime, maxTime, minValue, maxValue);
+    }
+
+    function drawGrid(rect) {
+      ctx.strokeStyle = '#252b38';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 6; i += 1) {
+        const y = 26 + i * ((rect.height - 52) / 6);
+        ctx.beginPath();
+        ctx.moveTo(48, y);
+        ctx.lineTo(rect.width - 16, y);
+        ctx.stroke();
+      }
+      for (let i = 0; i <= 8; i += 1) {
+        const x = 48 + i * ((rect.width - 64) / 8);
+        ctx.beginPath();
+        ctx.moveTo(x, 26);
+        ctx.lineTo(x, rect.height - 26);
+        ctx.stroke();
+      }
+    }
+
+    function drawAxisText(rect, minTime, maxTime, minValue, maxValue) {
+      ctx.fillStyle = '#a4afc3';
+      ctx.font = '12px ui-sans-serif, system-ui';
+      ctx.textAlign = 'right';
+      ctx.fillText(maxValue.toFixed(3), 42, 34);
+      ctx.fillText(minValue.toFixed(3), 42, rect.height - 28);
+      ctx.textAlign = 'left';
+      ctx.fillText(`${minTime.toFixed(1)}s`, 48, rect.height - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${maxTime.toFixed(1)}s`, rect.width - 16, rect.height - 8);
+    }
+
+    function drawEmpty(rect) {
+      ctx.fillStyle = '#a4afc3';
+      ctx.font = '14px ui-sans-serif, system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('开始记录后显示曲线', rect.width / 2, rect.height / 2);
+    }
+
+    function updateLegend(series) {
+      const legend = document.getElementById('legend');
+      legend.innerHTML = '';
+      series.slice(0, 18).forEach((item) => {
+        const node = document.createElement('span');
+        node.className = 'legend-item';
+        node.style.color = item.color;
+        node.innerHTML = `<span class="swatch"></span><span>${item.label}</span>`;
+        legend.appendChild(node);
+      });
+    }
+
+    function updateTable(sample) {
+      const rows = document.getElementById('valueRows');
+      rows.innerHTML = '';
+      jointNames.forEach((name) => {
+        const data = sample.data[name];
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${name}</td>
+          <td>${data.position.toFixed(4)}</td>
+          <td>${data.velocity.toFixed(4)}</td>
+          <td>${data.effort.toFixed(4)}</td>
+          <td>${data.position_target.toFixed(4)}</td>
+          <td>${data.velocity_target.toFixed(4)}</td>
+          <td>${data.position_error.toFixed(4)}</td>
+          <td>${data.velocity_error.toFixed(4)}</td>
+        `;
+        rows.appendChild(row);
+      });
+    }
+
+    function downloadCsv() {
+      const header =
+        'time,joint,position,velocity,effort,position_target,velocity_target,position_error,velocity_error\n';
+      const lines = [];
+      samples.forEach((sample) => {
+        jointNames.forEach((joint) => {
+          const data = sample.data[joint];
+          lines.push([
+            sample.time.toFixed(4),
+            joint,
+            data.position,
+            data.velocity,
+            data.effort,
+            data.position_target,
+            data.velocity_target,
+            data.position_error,
+            data.velocity_error,
+          ].join(','));
+        });
+      });
+      const blob = new Blob([header + lines.join('\n') + '\n'], {type: 'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `motor_scope_${new Date().toISOString().replace(/[:.]/g, '-')}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('toggleRecord').addEventListener('click', (event) => {
+      state.recording = !state.recording;
+      if (state.recording && state.startedAt === null) {
+        state.startedAt = performance.now() / 1000;
+      }
+      event.target.textContent = state.recording ? '停止记录' : '开始记录';
+      event.target.className = state.recording ? 'danger' : 'success';
+      setStatus(state.recording ? '记录中' : '已停止记录', state.recording);
+    });
+    document.getElementById('clearData').addEventListener('click', () => {
+      samples.length = 0;
+      state.startedAt = performance.now() / 1000;
+      render();
+      setStatus('已经清空记录');
+    });
+    document.getElementById('downloadCsv').addEventListener('click', downloadCsv);
+    document.getElementById('timeWindow').addEventListener('change', render);
+    window.addEventListener('resize', render);
+
+    makeChecks();
+    refreshState();
+    window.setInterval(refreshState, 100);
+  </script>
+</body>
+</html>

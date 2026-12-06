@@ -1,0 +1,5 @@
+string mode
+float64 speed_scale
+---
+bool success
+string message

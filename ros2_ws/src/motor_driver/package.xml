@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>motor_driver</name>
+  <version>0.0.0</version>
+  <description>Motor protocol and transport adapters for robotic arm actuators.</description>
+  <maintainer email="chengzhuom@foxmail.com">cheng</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>libusb-1.0</build_depend>
+  <exec_depend>libusb-1.0</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

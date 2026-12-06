@@ -1,0 +1,5 @@
+---
+bool success
+string message
+string[] names
+float64[] speed_scales

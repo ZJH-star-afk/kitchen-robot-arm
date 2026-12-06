@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robotic_arm_hardware</name>
+  <version>0.0.0</version>
+  <description>ros2_control hardware interface for the robotic arm.</description>
+  <maintainer email="chengzhuom@foxmail.com">cheng</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>hardware_interface</depend>
+  <depend>libusb-1.0</depend>
+  <depend>motor_driver</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>robotic_arm_interfaces</depend>
+  <depend>robotic_arm_motion</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <hardware_interface plugin="${prefix}/robotic_arm_hardware.xml"/>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,388 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro
+    name="robotic_arm_ros2_control"
+    params="use_sim mock_hardware canfd_dev_sn canfd_nom_baud canfd_dat_baud joints_config">
+
+    <ros2_control name="RoboticArmSystem" type="system">
+
+      <xacro:if value="${use_sim}">
+        <hardware>
+          <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+        </hardware>
+
+        <joint name="joint1">
+          <command_interface name="position">
+            <param name="min">-3.14</param>
+            <param name="max">3.14</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-6.0</param>
+            <param name="max">6.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint2">
+          <command_interface name="position">
+            <param name="min">0.0</param>
+            <param name="max">3.14</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-24.0</param>
+            <param name="max">24.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint3">
+          <command_interface name="position">
+            <param name="min">0.0</param>
+            <param name="max">3.14</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-24.0</param>
+            <param name="max">24.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint4">
+          <command_interface name="position">
+            <param name="min">-1.57</param>
+            <param name="max">1.97</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-24.0</param>
+            <param name="max">24.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint5">
+          <command_interface name="position">
+            <param name="min">-1.57</param>
+            <param name="max">1.57</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-6.0</param>
+            <param name="max">6.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint6">
+          <command_interface name="position">
+            <param name="min">-3.14</param>
+            <param name="max">3.14</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-6.0</param>
+            <param name="max">6.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="gripper_1_joint">
+          <command_interface name="position">
+            <param name="min">0.0</param>
+            <param name="max">0.06</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-0.4</param>
+            <param name="max">0.4</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0001</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+
+      </xacro:if>
+
+      <xacro:unless value="${use_sim}">
+        <hardware>
+          <plugin>robotic_arm_hardware/RoboticArmHardware</plugin>
+          <param name="mock_hardware">${mock_hardware}</param>
+          <param name="can/serial_port">/dev/ttyACM0</param>
+          <param name="can/baud_rate">921600</param>
+
+          <param name="canfd/dev_sn">${canfd_dev_sn}</param>
+          <param name="canfd/nom_baud">${canfd_nom_baud}</param>
+          <param name="canfd/dat_baud">${canfd_dat_baud}</param>
+          <param name="canfd/monitor_publish_rate">2.0</param>
+          <param name="safety/max_command_step">0.02</param>
+          <param name="safety/max_command_velocity">0.8</param>
+          <param name="safety/require_startup_feedback">true</param>
+          <param name="gains/min_kp">0.0</param>
+          <param name="gains/max_kp">80.0</param>
+          <param name="gains/min_kd">0.0</param>
+          <param name="gains/max_kd">5.0</param>
+          <param name="gravity_compensation/enabled">true</param>
+          <param name="gravity_compensation/scale">1.0</param>
+          <param name="gravity_compensation/max_effort">8.0</param>
+          <param name="gravity_compensation/ramp_seconds">2.0</param>
+          <param name="gravity_compensation/urdf_path">$(find robotic_arm_description)/urdf/robotic_arm.urdf</param>
+          <param name="timing/enabled">true</param>
+          <param name="timing/expected_period_ms">2.0</param>
+          <param name="timing/deadline_tolerance">1.5</param>
+          <param name="timing/window_size">200</param>
+          <param name="timing/publish_rate">10.0</param>
+
+        </hardware>
+
+        <joint name="joint1">
+          <param name="motor_type">1</param>
+          <param name="can_id">0x01</param>
+          <param name="mst_id">0x11</param>
+          <param name="motor_mode">${joints_config['joint1']['mode']}</param>
+          <param name="kp">${joints_config['joint1']['kp']}</param>
+          <param name="kd">${joints_config['joint1']['kd']}</param>
+          <param name="gravity_compensation_enabled">true</param>
+          <param name="gravity_compensation_scale">1.0</param>
+          <param name="gravity_compensation_sign">1.0</param>
+          <command_interface name="position">
+            <param name="min">-3.14</param>
+            <param name="max">3.14</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-6.0</param>
+            <param name="max">6.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint2">
+          <param name="motor_type">3</param>
+          <param name="can_id">0x02</param>
+          <param name="mst_id">0x12</param>
+          <param name="motor_mode">${joints_config['joint2']['mode']}</param>
+          <param name="kp">${joints_config['joint2']['kp']}</param>
+          <param name="kd">${joints_config['joint2']['kd']}</param>
+          <param name="gravity_compensation_enabled">true</param>
+          <param name="gravity_compensation_scale">1.0</param>
+          <param name="gravity_compensation_sign">1.0</param>
+          <command_interface name="position">
+            <param name="min">0.0</param>
+            <param name="max">3.14</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-24.0</param>
+            <param name="max">24.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint3">
+          <param name="motor_type">3</param>
+          <param name="can_id">0x03</param>
+          <param name="mst_id">0x13</param>
+          <param name="motor_mode">${joints_config['joint3']['mode']}</param>
+          <param name="kp">${joints_config['joint3']['kp']}</param>
+          <param name="kd">${joints_config['joint3']['kd']}</param>
+          <param name="gravity_compensation_enabled">true</param>
+          <param name="gravity_compensation_scale">1.0</param>
+          <param name="gravity_compensation_sign">1.0</param>
+          <command_interface name="position">
+            <param name="min">0.0</param>
+            <param name="max">3.14</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-24.0</param>
+            <param name="max">24.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint4">
+          <param name="motor_type">3</param>
+          <param name="can_id">0x04</param>
+          <param name="mst_id">0x14</param>
+          <param name="motor_mode">${joints_config['joint4']['mode']}</param>
+          <param name="kp">${joints_config['joint4']['kp']}</param>
+          <param name="kd">${joints_config['joint4']['kd']}</param>
+          <param name="gravity_compensation_enabled">true</param>
+          <param name="gravity_compensation_scale">1.0</param>
+          <param name="gravity_compensation_sign">1.0</param>
+          <command_interface name="position">
+            <param name="min">-1.57</param>
+            <param name="max">1.97</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-24.0</param>
+            <param name="max">24.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint5">
+          <param name="motor_type">1</param>
+          <param name="can_id">0x05</param>
+          <param name="mst_id">0x15</param>
+          <param name="motor_mode">${joints_config['joint5']['mode']}</param>
+          <param name="kp">${joints_config['joint5']['kp']}</param>
+          <param name="kd">${joints_config['joint5']['kd']}</param>
+          <param name="gravity_compensation_enabled">true</param>
+          <param name="gravity_compensation_scale">1.0</param>
+          <param name="gravity_compensation_sign">1.0</param>
+          <command_interface name="position">
+            <param name="min">-1.57</param>
+            <param name="max">1.57</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-6.0</param>
+            <param name="max">6.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="joint6">
+          <param name="motor_type">1</param>
+          <param name="can_id">0x06</param>
+          <param name="mst_id">0x16</param>
+          <param name="motor_mode">${joints_config['joint6']['mode']}</param>
+          <param name="kp">${joints_config['joint6']['kp']}</param>
+          <param name="kd">${joints_config['joint6']['kd']}</param>
+          <param name="gravity_compensation_enabled">true</param>
+          <param name="gravity_compensation_scale">1.0</param>
+          <param name="gravity_compensation_sign">1.0</param>
+          <command_interface name="position">
+            <param name="min">-3.14</param>
+            <param name="max">3.14</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-6.0</param>
+            <param name="max">6.0</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="gripper_1_joint">
+          <param name="motor_type">11</param>
+          <param name="can_id">0x07</param>
+          <param name="mst_id">0x17</param>
+          <param name="motor_mode">${joints_config['gripper_1_joint']['mode']}</param>
+          <param name="kp">${joints_config['gripper_1_joint']['kp']}</param>
+          <param name="kd">${joints_config['gripper_1_joint']['kd']}</param>
+          <param name="gravity_compensation_enabled">false</param>
+          <param name="default_velocity">${joints_config['gripper_1_joint']['default_velocity']}</param>
+          <param name="default_effort">${joints_config['gripper_1_joint']['default_effort']}</param>
+          <param name="position_scale">0.01</param>
+          <param name="position_offset">0.0</param>
+          <param name="velocity_scale">0.01</param>
+          <command_interface name="position">
+            <param name="min">0.0</param>
+            <param name="max">0.06</param>
+          </command_interface>
+          <command_interface name="velocity">
+            <param name="min">-1.5</param>
+            <param name="max">1.5</param>
+          </command_interface>
+          <command_interface name="effort">
+            <param name="min">-0.4</param>
+            <param name="max">0.4</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">0.0001</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+
+      </xacro:unless>
+
+    </ros2_control>
+
+  </xacro:macro>
+
+</robot>

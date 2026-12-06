@@ -1,0 +1,7 @@
+bool enable
+float64 stiffness
+float64 damping
+float64 speed_scale
+---
+bool success
+string message

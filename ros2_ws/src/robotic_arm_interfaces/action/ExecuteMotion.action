@@ -1,0 +1,14 @@
+# Goal
+string task_name
+geometry_msgs/Pose[] target_poses
+float64[] joint_positions
+float64 speed_scale
+bool use_cartesian
+---
+# Result
+bool success
+string message
+---
+# Feedback
+float64 progress
+string current_state

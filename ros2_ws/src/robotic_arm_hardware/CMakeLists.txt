@@ -1,0 +1,87 @@
+cmake_minimum_required(VERSION 3.8)
+project(robotic_arm_hardware)
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# find dependencies
+find_package(ament_cmake REQUIRED)
+find_package(hardware_interface REQUIRED)
+find_package(motor_driver REQUIRED)
+find_package(PkgConfig REQUIRED)
+find_package(pluginlib REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
+find_package(robotic_arm_interfaces REQUIRED)
+find_package(robotic_arm_motion REQUIRED)
+pkg_check_modules(LIBUSB REQUIRED libusb-1.0)
+
+add_library(
+  robotic_arm_hardware
+  SHARED
+  src/robotic_arm_hardware.cpp
+)
+target_include_directories(
+  robotic_arm_hardware
+  PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+ament_target_dependencies(
+  robotic_arm_hardware
+  hardware_interface
+  motor_driver
+  pluginlib
+  rclcpp
+  rclcpp_lifecycle
+  robotic_arm_interfaces
+  robotic_arm_motion
+)
+target_link_libraries(robotic_arm_hardware ${LIBUSB_LIBRARIES})
+pluginlib_export_plugin_description_file(
+  hardware_interface
+  robotic_arm_hardware.xml
+)
+
+install(
+  DIRECTORY include/
+  DESTINATION include
+)
+
+install(
+  TARGETS robotic_arm_hardware
+  EXPORT export_robotic_arm_hardware
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+
+install(
+  DIRECTORY config
+  DESTINATION share/${PROJECT_NAME}
+)
+
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  # the following line skips the linter which checks for copyrights
+  # comment the line when a copyright and license is added to all source files
+  set(ament_cmake_copyright_FOUND TRUE)
+  # the following line skips cpplint (only works in a git repo)
+  # comment the line when this package is in a git repo and when
+  # a copyright and license is added to all source files
+  set(ament_cmake_cpplint_FOUND TRUE)
+  ament_lint_auto_find_test_dependencies()
+endif()
+
+ament_export_targets(export_robotic_arm_hardware HAS_LIBRARY_TARGET)
+ament_export_dependencies(
+  hardware_interface
+  motor_driver
+  pluginlib
+  rclcpp
+  rclcpp_lifecycle
+  robotic_arm_interfaces
+  robotic_arm_motion
+)
+ament_package()

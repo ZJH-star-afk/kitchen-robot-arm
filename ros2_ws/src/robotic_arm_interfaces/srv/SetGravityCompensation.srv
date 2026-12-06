@@ -1,0 +1,16 @@
+bool enabled
+float64 scale
+float64 max_effort
+string joint_name
+bool joint_enabled
+float64 joint_scale
+float64 joint_sign
+---
+bool success
+string message
+bool applied_enabled
+float64 applied_scale
+float64 applied_max_effort
+bool applied_joint_enabled
+float64 applied_joint_scale
+float64 applied_joint_sign

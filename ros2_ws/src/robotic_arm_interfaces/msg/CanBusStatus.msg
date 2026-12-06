@@ -1,0 +1,11 @@
+std_msgs/Header header
+float64 window_seconds
+uint32 total_tx_count
+float64 total_tx_hz
+uint32 total_rx_count
+float64 total_rx_hz
+uint32 total_write_fail_count
+float64 total_write_fail_hz
+uint32 consecutive_write_failures
+CanBusMotorStat[] motors
+CanBusCommandStat[] commands

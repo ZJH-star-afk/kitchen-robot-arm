@@ -1,0 +1,30 @@
+joint1:
+  mode: mit
+  kp: 35.0
+  kd: 1.0
+joint2:
+  mode: mit
+  kp: 35.0
+  kd: 1.2
+joint3:
+  mode: mit
+  kp: 40.0
+  kd: 1.2
+joint4:
+  mode: mit
+  kp: 20.0
+  kd: 1.0
+joint5:
+  mode: mit
+  kp: 16.0
+  kd: 0.8
+joint6:
+  mode: mit
+  kp: 12.0
+  kd: 0.6
+gripper_1_joint:
+  mode: position_force
+  kp: 0.0
+  kd: 0.0
+  default_velocity: 1000.0
+  default_effort: 600.0

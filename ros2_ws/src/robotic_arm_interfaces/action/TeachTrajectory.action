@@ -1,0 +1,13 @@
+# Goal
+uint8 RECORD=1
+uint8 REPLAY=2
+uint8 command
+string trajectory_name
+---
+# Result
+bool success
+string message
+---
+# Feedback
+float64 progress
+string current_state

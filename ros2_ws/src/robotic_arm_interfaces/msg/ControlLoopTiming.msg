@@ -1,0 +1,6 @@
+std_msgs/Header header
+float64 period_ms
+float64 read_duration_ms
+float64 write_duration_ms
+float64 cycle_duration_ms
+bool deadline_missed

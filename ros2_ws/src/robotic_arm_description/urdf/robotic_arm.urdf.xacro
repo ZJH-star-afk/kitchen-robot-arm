@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="robotic_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="use_sim" default="true"/>
+  <xacro:arg name="mock_hardware" default="true"/>
+  <xacro:arg name="canfd_dev_sn" default=""/>
+  <xacro:arg name="canfd_nom_baud" default="1000000"/>
+  <xacro:arg name="canfd_dat_baud" default="5000000"/>
+  <xacro:arg name="joint_params_path" default=""/>
+  <xacro:arg name="controllers_yaml_path" default="no_path_provided"/>
+
+  <xacro:if value="$(arg use_sim)">
+    <xacro:property name="joints_config" value=""/>
+  </xacro:if>
+  <xacro:unless value="$(arg use_sim)">
+    <xacro:property name="joints_config" value="${xacro.load_yaml('$(arg joint_params_path)')}"/>
+  </xacro:unless>
+
+  <xacro:include filename="$(find robotic_arm_description)/urdf/robotic_arm_description.urdf.xacro"/>
+  <xacro:include filename="$(find robotic_arm_description)/urdf/robotic_arm_ros2_control.xacro"/>
+  
+  <xacro:if value="$(arg use_sim)">
+    <xacro:include filename="$(find robotic_arm_description)/urdf/robotic_arm_gazebo.xacro"/>
+    <xacro:robotic_arm_gazebo controllers_yaml_path="$(arg controllers_yaml_path)"/>
+  </xacro:if>
+
+  <xacro:robotic_arm_description/>
+  <xacro:robotic_arm_ros2_control
+    use_sim="$(arg use_sim)"
+    mock_hardware="$(arg mock_hardware)"
+    canfd_dev_sn="$(arg canfd_dev_sn)"
+    canfd_nom_baud="$(arg canfd_nom_baud)"
+    canfd_dat_baud="$(arg canfd_dat_baud)"
+    joints_config="${joints_config}"/>
+  
+</robot>
